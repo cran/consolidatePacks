@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Barry Zeeberg [aut, cre]" />
+
+<meta name="date" content="2026-06-03" />
+
+<title>consolidatePacks</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">consolidatePacks</h1>
+<h4 class="author">Barry Zeeberg [aut, cre]</h4>
+<h4 class="date">2026-06-03</h4>
+
+
+
+<style>
+body {
+text-align: justify;
+font-size: 16pt;
+font-family: Times;}
+</style>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif;
+color:red">consolidatePacks<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif"><o:p> </o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif"><o:p> </o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif">Barry
+Zeeberg<o:p></o:p></span></b>
+</p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif"><a href="mailto:barryz2013@gmail.com" class="email">barryz2013@gmail.com</a><o:p></o:p></span></b>
+</p>
+<p><br></p>
+<p class="MsoNormal" style="text-align:justify">
+<span style="font-size:16.0pt;
+font-family:&quot;Times New Roman&quot;,serif">
+</p>
+<p><br></p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif">Motivation<o:p></o:p></span></b>
+</p>
+<p>The purpose of this package is to remove the ‘<span class="citation">@import</span>’ dependence of your package by
+consolidating the functions into your package. This may be necessary
+when the imported package is decommissioned by CRAN, and you do not want
+your dependent package to also be decommissioned.</p>
+<br>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif">Methods<o:p></o:p></span></b>
+</p>
+<p>The functions in this package recursively retrieve dependencies in
+your package, and copy the retrieved functions to the .R file. They also
+perform other needed bookkeeping, such as retrieving .Rd files in the
+man subdirectory.</p>
+<p class="MsoNormal" align="center" style="text-align:center">
+<b style="mso-bidi-font-weight:
+normal"><span style="font-size:16.0pt;font-family:&quot;Times New Roman&quot;,serif">Results<o:p></o:p></span></b>
+</p>
+<p>This package was developed when my package <em>foodwebWrapper</em>
+faced being decommissioned from CRAN because an imported package
+<em>mvbutils</em> was going to be decommissioned. I decided to retrieve
+foodweb(), which is the one function from <em>mvbutils</em> that
+<em>foodwebWrapper</em> needs. Of course the foodweb() dependencies also
+needed to be retrieved recursively.</p>
+<p>Before invoking drDriver(), you need to make sure that both your
+package and the package containing the dependencies are loaded in the
+search() path. If the package containing the dependencies contains any
+functions that are not exported, then the functions must be copied and
+pasted into the Console in which the driver will be invoked.</p>
+<p>Some consistency checking and other tasks are automatically performed
+when the driver is invoked, including making a working copy of your
+package directory.</p>
+<p>The driver was invoked by</p>
+<pre><code>drDriver(f=&quot;foodwebWrapper&quot;,r=&quot;/Users/barryzeeberg/personal/
+mvbutil_download/mvbutils/&quot;,pack2Copy=&quot;/Users/barryzeeberg/
+personal/hearts/hearts_card_game_bayesian_inference/packages/
+foodwebWrapper&quot;,verbose=2)</code></pre>
+<p>Here are some annotated snippets of the transaction log:</p>
+<p><br> <strong>Partial Trace of the Recursion . . .</strong></p>
+<pre><code>[1] _________________________________________
+[1] Recursion Level = 1
+[1] foodwebWrapper
+[1] 
+[1] Function Number = 1 Function = foodwebWrapper
+[1] functions list:
+[1] foodweb
+[1] _________________________________________
+[1] Recursion Level = 2
+[1] foodweb
+[1] 
+[1] Function Number = 1 Function = foodweb
+[1] functions list:
+[1] find.funs            %is.a%               extract.named        %matching%           find.web             organize.web.display
+[1] _________________________________________
+[1] Recursion Level = 3
+[1] find.funs            %is.a%               extract.named        %matching%           find.web             organize.web.display
+[1] 
+[1] Function Number = 1 Function = find.funs
+[1] functions list:
+[1] named    lsall    %except% mcachees pos      as.env  
+[1] _________________________________________</code></pre>
+<p><br> <strong>Partial Transaction Log for Copying Files . .
+.</strong></p>
+<pre><code>[1] addMan copying: 
+[1] from /Users/barryzeeberg/personal/mvbutil_download/mvbutils//foodweb.Rd 
+[1] to /var/folders/3g/1drmqz0j5dq0xv88h3cg2k080000gn/T//RtmpC0Fwy1/foodwebWrapper/man/foodweb.Rd
+[1] addMan copying: 
+[1] from /Users/barryzeeberg/personal/mvbutil_download/mvbutils//find.funs.Rd 
+[1] to /var/folders/3g/1drmqz0j5dq0xv88h3cg2k080000gn/T//RtmpC0Fwy1/foodwebWrapper/man/find.funs.Rd
+[1] addMan copying: 
+[1] from /Users/barryzeeberg/personal/mvbutil_download/mvbutils//%is.a%.Rd 
+[1] to /var/folders/3g/1drmqz0j5dq0xv88h3cg2k080000gn/T//RtmpC0Fwy1/foodwebWrapper/man/%is.a%.Rd</code></pre>
+<p><br> <strong>Might Need a Small Amount of Manual Tuning before
+Importing into RStudio . . .</strong></p>
+<pre><code>The driver provides the option implement check() at the end of the processing stream. This allows you to catch glitches that you might need to correct by hand before importing into RStudio. In my case, I ran into some missing globals definitions, etc.</code></pre>
+<p><br> <strong>Reminders for Wrapping up . . .</strong> <br> Note that
+the working version of the package is located in a path name that (at
+least on mac computer) is “private,” and it is difficult to figure out
+how to get your hands on it. So I provide a brief instruction for how to
+do so.</p>
+<p>Also, if you are happy with the enhanced working package, it is
+safest to make a copy of it because the driver may inadvertently
+overwrite this version.</p>
+<pre><code>[1] &quot;Remember to update version number and date in the DESCRIPTION file&quot;
+[1] &quot;To open the package in RStudio, Finder &gt; Open Project in New Session . . .&quot;
+[1] &quot;For mac, press Command + Shift + G to open the &#39;Go to the folder&#39; window&quot;
+[1] &quot;Then copy and paste e.g. /var/folders/3g/1drmqz0j5dq0xv88h3cg2k080000gn/T//RtmpC0Fwy1 into the &#39;Go to the folder&#39; window&quot;</code></pre>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
